@@ -1,6 +1,8 @@
 from base_datos.cassandra_cliente import obtener_sesion_cassandra
 from base_datos.mongo_cliente import obtener_base_mongo
 from base_datos.neo4j_cliente import obtener_driver
+
+id_evento="ER001"
 # Cassandra
 sesion = obtener_sesion_cassandra()
 sesion.set_keyspace("omnihealth")
@@ -16,9 +18,11 @@ usuario = coleccion_usuarios.find_one({
     "id_usuario": id_usuario
 })
 
-sintoma = usuario["sintomas_historico"][0]["descripcion"]
-
-print(f"Síntoma recuperado desde MongoDB: {sintoma}")
+sintomas = [
+    s["descripcion"].lower()
+    for s in usuario["sintomas_historico"]
+]
+print(f"Síntoma recuperado desde MongoDB: {sintomas}")
 
 # Obtener mediciones desde Cassandra
 resultado = sesion.execute("""
@@ -40,7 +44,10 @@ for fila in resultado:
     if (
         fila.frecuencia_cardiaca > 120
         and fila.nivel_estres >= 8
-        and sintoma in ["mareo", "fatiga", "dolor de pecho"]
+        and any(
+            s in ["mareo", "fatiga", "dolor de pecho"]
+            for s in sintomas
+        )
     ):
 
         alerta_generada = True
