@@ -31,3 +31,4 @@ VALUES (%s, %s, %s, %s, %s, %s, %s)
 ))
 
 print(" Medición insertada en Cassandra")
+#pruebas individuales de insercion
